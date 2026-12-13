@@ -1,0 +1,325 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'pwgb98936@gmail.com' ||
+        request.auth.token.email == 'sarvottamyadav789@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isOptionalPollOptions(data) {
+      return !('poll_options' in data)
+        || data.poll_options == null
+        || (
+          data.poll_options is list
+          && data.poll_options.size() <= 6
+          && (
+            data.poll_options.size() == 0
+            || (data.poll_options[0] is string && data.poll_options[0].size() >= 1 && data.poll_options[0].size() <= 120)
+          )
+        );
+    }
+
+    // Entity validators
+    function isValidStudyApp(data, appId) {
+      return data.keys().hasAll([
+          'id', 'name', 'app_url', 'is_active', 'sort_order', 'created_at', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'label', 'description', 'logo_url',
+          'app_url', 'app_url_2', 'app_url_3', 'app_url_4',
+          'tone', 'ring_color', 'open_in_new_tab', 'sort_order',
+          'vip_text', 'open_text', 'is_active', 'created_at',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && data.id == appId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isOptionalString(data, 'app_url', 2048)
+        && data.is_active is bool
+        && data.sort_order is number && data.sort_order >= 0 && data.sort_order <= 10000
+        && data.created_at is string && data.created_at.size() >= 4 && data.created_at.size() <= 64
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid
+        && isOptionalString(data, 'label', 80)
+        && isOptionalString(data, 'description', 300)
+        && isOptionalString(data, 'logo_url', 600000)
+        && isOptionalString(data, 'app_url_2', 2048)
+        && isOptionalString(data, 'app_url_3', 2048)
+        && isOptionalString(data, 'app_url_4', 2048)
+        && isOptionalString(data, 'tone', 64)
+        && isOptionalString(data, 'ring_color', 64)
+        && isOptionalString(data, 'vip_text', 32)
+        && isOptionalString(data, 'open_text', 64)
+        && isOptionalBool(data, 'open_in_new_tab');
+    }
+
+    function isValidStreamPlatform(data, streamId) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'sort_order', 'is_active', 'created_at', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'description', 'icon_url', 'platform_url',
+          'sort_order', 'is_active', 'created_at', 'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && data.id == streamId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && isOptionalString(data, 'description', 300)
+        && isOptionalString(data, 'icon_url', 600000)
+        && isOptionalString(data, 'platform_url', 2048)
+        && data.sort_order is number && data.sort_order >= 0 && data.sort_order <= 10000
+        && data.is_active is bool
+        && data.created_at is string && data.created_at.size() >= 4 && data.created_at.size() <= 64
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['headerTitle', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'headerTitle', 'telegram', 'youtube', 'whatsapp', 'instagram', 'apk',
+          'telegramSubscribers', 'updatedAt', 'updatedBy'
+        ])
+        && data.headerTitle is string && data.headerTitle.size() >= 1 && data.headerTitle.size() <= 64
+        && isOptionalString(data, 'telegram', 2048)
+        && isOptionalString(data, 'youtube', 2048)
+        && isOptionalString(data, 'whatsapp', 2048)
+        && isOptionalString(data, 'instagram', 2048)
+        && isOptionalString(data, 'apk', 2048)
+        && isOptionalString(data, 'telegramSubscribers', 32)
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSliderItem(data, slideId) {
+      return data.keys().hasAll(['id', 'image_data', 'sort_order', 'created_at', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'image_data', 'sort_order', 'created_at', 'updatedAt', 'updatedBy'])
+        && data.id is string && data.id == slideId
+        && data.image_data is string && data.image_data.size() >= 4 && data.image_data.size() <= 750000
+        && data.sort_order is number && data.sort_order >= 0 && data.sort_order <= 1000
+        && data.created_at is string && data.created_at.size() >= 4 && data.created_at.size() <= 64
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidStudentMessage(data, messageId) {
+      return data.keys().hasAll([
+          'id', 'title', 'body', 'likes', 'is_permanent', 'is_published', 'created_at', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'body', 'image_data', 'poll_question', 'poll_options',
+          'likes', 'is_permanent', 'is_published', 'created_at', 'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && data.id == messageId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.body is string && data.body.size() <= 2500
+        && isOptionalString(data, 'image_data', 450000)
+        && isOptionalString(data, 'poll_question', 300)
+        && isOptionalPollOptions(data)
+        && data.likes is number && data.likes >= 0 && data.likes <= 10000000
+        && data.is_permanent is bool
+        && data.is_published is bool
+        && data.created_at is string && data.created_at.size() >= 4 && data.created_at.size() <= 64
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminRole(data, targetUid) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'grantedBy', 'createdAt'])
+        && data.uid is string && data.uid == targetUid && isValidId(data.uid)
+        && data.grantedBy is string && data.grantedBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidPublicCatalog(data) {
+      return data.keys().hasAll([
+          'version', 'headerTitle', 'appsJson', 'messagesJson', 'slidersJson', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'version', 'headerTitle', 'telegram', 'youtube', 'whatsapp', 'instagram', 'apk',
+          'telegramSubscribers', 'appsJson', 'messagesJson', 'slidersJson', 'streamAppsJson',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.version is number && data.version >= 1
+        && data.headerTitle is string && data.headerTitle.size() >= 1 && data.headerTitle.size() <= 64
+        && isOptionalString(data, 'telegram', 2048)
+        && isOptionalString(data, 'youtube', 2048)
+        && isOptionalString(data, 'whatsapp', 2048)
+        && isOptionalString(data, 'instagram', 2048)
+        && isOptionalString(data, 'apk', 2048)
+        && isOptionalString(data, 'telegramSubscribers', 32)
+        && data.appsJson is string && data.appsJson.size() >= 2 && data.appsJson.size() <= 750000
+        && data.messagesJson is string && data.messagesJson.size() >= 2 && data.messagesJson.size() <= 400000
+        && data.slidersJson is string && data.slidersJson.size() >= 2 && data.slidersJson.size() <= 750000
+        && isOptionalString(data, 'streamAppsJson', 350000)
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    // Connection check doc
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Study platforms catalog
+    match /apps/{appId} {
+      allow get: if isValidId(appId);
+      allow list: if resource.data.is_active == true || isAdmin();
+      allow create: if isValidId(appId)
+        && isValidStudyApp(incoming(), appId)
+        && isAdmin();
+      allow update: if isValidId(appId)
+        && isValidStudyApp(incoming(), appId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'label', 'description', 'logo_url',
+          'app_url', 'app_url_2', 'app_url_3', 'app_url_4',
+          'tone', 'ring_color', 'open_in_new_tab', 'sort_order',
+          'vip_text', 'open_text', 'is_active', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // GB STREAM OTT platforms catalog
+    match /stream_apps/{streamId} {
+      allow get: if isValidId(streamId);
+      allow list: if resource.data.is_active == true || isAdmin();
+      allow create: if isValidId(streamId)
+        && isValidStreamPlatform(incoming(), streamId)
+        && isAdmin();
+      allow update: if isValidId(streamId)
+        && isValidStreamPlatform(incoming(), streamId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'description', 'icon_url', 'platform_url',
+          'sort_order', 'is_active', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(streamId) && isAdmin();
+    }
+
+    // Site config (/config/site)
+    match /config/{configId} {
+      allow get: if isValidId(configId) && (configId == 'site' || isAdmin());
+      allow create: if isValidId(configId) && configId == 'site' && isValidSiteConfig(incoming()) && isAdmin();
+      allow update: if isValidId(configId)
+        && configId == 'site'
+        && isValidSiteConfig(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'headerTitle', 'telegram', 'youtube', 'whatsapp', 'instagram', 'apk',
+          'telegramSubscribers', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Slider photos
+    match /sliders/{slideId} {
+      allow get: if isValidId(slideId);
+      allow list: if resource.data.sort_order >= 0 || isAdmin();
+      allow create: if isValidId(slideId)
+        && isValidSliderItem(incoming(), slideId)
+        && isAdmin();
+      allow update: if isValidId(slideId)
+        && isValidSliderItem(incoming(), slideId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'image_data', 'sort_order', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(slideId) && isAdmin();
+    }
+
+    // Student broadcast messages
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if resource.data.is_published == true || isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidStudentMessage(incoming(), messageId)
+        && isAdmin();
+      allow update: if isValidId(messageId)
+        && isValidStudentMessage(incoming(), messageId)
+        && isAdmin()
+        && messageId != 'gb-study-permanent-dear-students'
+        && existing().is_permanent == false
+        && incoming().id == existing().id
+        && incoming().created_at == existing().created_at
+        && incoming().is_permanent == existing().is_permanent
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'body', 'image_data', 'poll_question', 'poll_options',
+          'likes', 'is_published', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(messageId)
+        && isAdmin()
+        && messageId != 'gb-study-permanent-dear-students'
+        && existing().is_permanent == false;
+    }
+
+    // Admin registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isPrimaryAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isPrimaryAdmin());
+      allow create: if isValidId(uid)
+        && isValidAdminRole(incoming(), uid)
+        && isPrimaryAdmin();
+      allow update: if false;
+      allow delete: if isValidId(uid) && isPrimaryAdmin();
+    }
+
+    // Single-document public catalog bundle (/public/catalog)
+    match /public/{docId} {
+      allow get: if isValidId(docId) && docId == 'catalog';
+      allow create, update: if isValidId(docId)
+        && docId == 'catalog'
+        && isValidPublicCatalog(incoming())
+        && isAdmin();
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,436 @@
+{
+  "entities": {
+    "StudyApp": {
+      "title": "StudyApp",
+      "description": "An educational learning platform card displayed in the GB STUDY workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "logo_url": {
+          "type": "string",
+          "maxLength": 600000
+        },
+        "app_url": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "app_url_2": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "app_url_3": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "app_url_4": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "tone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ring_color": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "open_in_new_tab": {
+          "type": "boolean"
+        },
+        "sort_order": {
+          "type": "number"
+        },
+        "vip_text": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "open_text": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "is_active": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "app_url",
+        "is_active",
+        "sort_order",
+        "created_at",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global site branding, social links, and Telegram subscriber override settings.",
+      "type": "object",
+      "properties": {
+        "headerTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "telegram": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "youtube": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "instagram": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "apk": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "telegramSubscribers": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": ["headerTitle", "updatedAt", "updatedBy"]
+    },
+    "SliderItem": {
+      "title": "SliderItem",
+      "description": "Carousel banner photo shown in the portal sidebar/home slider.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "image_data": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 750000
+        },
+        "sort_order": {
+          "type": "number"
+        },
+        "created_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": ["id", "image_data", "sort_order", "created_at", "updatedAt", "updatedBy"]
+    },
+    "StudentMessage": {
+      "title": "StudentMessage",
+      "description": "Broadcast announcement or pinned note visible to all students.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2500
+        },
+        "image_data": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "poll_question": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "poll_options": {
+          "type": "array"
+        },
+        "likes": {
+          "type": "number"
+        },
+        "is_permanent": {
+          "type": "boolean"
+        },
+        "is_published": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "likes",
+        "is_permanent",
+        "is_published",
+        "created_at",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized admin user record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grantedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "PublicCatalog": {
+      "title": "PublicCatalog",
+      "description": "Single-document denormalized public snapshot for ultra-low-quota edge and browser reads.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number"
+        },
+        "headerTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "telegram": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "youtube": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "instagram": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "apk": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "telegramSubscribers": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "appsJson": {
+          "type": "string",
+          "maxLength": 750000
+        },
+        "messagesJson": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "slidersJson": {
+          "type": "string",
+          "maxLength": 750000
+        },
+        "streamAppsJson": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "version",
+        "headerTitle",
+        "appsJson",
+        "messagesJson",
+        "slidersJson",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "StreamPlatform": {
+      "title": "StreamPlatform",
+      "description": "An OTT / streaming platform entry displayed inside the GB STREAM hub.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "icon_url": {
+          "type": "string",
+          "maxLength": 600000
+        },
+        "platform_url": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "sort_order": {
+          "type": "number"
+        },
+        "is_active": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "sort_order",
+        "is_active",
+        "created_at",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/StudyApp" },
+      "description": "Public study platforms managed by Admin and synced globally in real time."
+    },
+    "/stream_apps/{streamId}": {
+      "schema": { "$ref": "#/entities/StreamPlatform" },
+      "description": "OTT and streaming platforms inside GB STREAM managed by Admin."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global site configuration document (/config/site)."
+    },
+    "/sliders/{slideId}": {
+      "schema": { "$ref": "#/entities/SliderItem" },
+      "description": "Global carousel slides managed by Admin."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/StudentMessage" },
+      "description": "Global student announcements and notices."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "RBAC admin registry keyed by UID."
+    },
+    "/public/{docId}": {
+      "schema": { "$ref": "#/entities/PublicCatalog" },
+      "description": "Single-document public catalog bundle (/public/catalog) for high-traffic CDN/Edge caching."
+    }
+  }
+}
